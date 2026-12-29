@@ -194,7 +194,7 @@ function show(id){
 }
 
 async function send(){
-
+let voiceMode = false;
  let q=document.getElementById('question');
  let message=q.value.trim();
 
@@ -204,7 +204,8 @@ async function send(){
  q.value='';
 
  let waiting=addMessage('Thinking...','bot');
-
+const shouldSpeak = voiceMode;
+voiceMode = false;
  try{
   let response=await fetch('/api/chat',{
    method:'POST',
@@ -217,7 +218,7 @@ async function send(){
 
   let answer=data.reply || 'No reply received.';
   addMessage(answer,'bot');
-  speak(answer);
+  if (shouldSpeak) speak(answer);
 
  }catch(error){
   waiting.remove();
