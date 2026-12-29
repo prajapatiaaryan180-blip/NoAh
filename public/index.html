@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoAh AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#030711;
+ color:white;
+ font-family:Arial;
+}
+
+header{
+ text-align:center;
+ padding:22px;
+ color:#65caff;
+ font-size:28px;
+ letter-spacing:5px;
+}
+
+nav{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+}
+
+button{
+ background:#091a30;
+ color:white;
+ border:1px solid #168cff;
+ border-radius:22px;
+ padding:12px 18px;
+}
+
+section{
+ display:none;
+ padding:22px;
+ text-align:center;
+}
+
+#home{display:block}
+
+.orb{
+ margin:55px auto;
+ width:220px;
+ height:220px;
+ border-radius:50%;
+ background:radial-gradient(circle,#12345b,#000 70%);
+ box-shadow:0 0 45px #087aff;
+ display:grid;
+ place-items:center;
+ animation:pulse 2s infinite;
+}
+
+.face{
+ width:90px;
+ height:120px;
+ border-radius:50%;
+ background:linear-gradient(120deg,#b9c4d2,#151d2a);
+ position:relative;
+}
+
+.eyes{
+ position:absolute;
+ top:48px;
+ left:14px;
+ width:62px;
+ height:6px;
+ background:#050a12;
+ box-shadow:0 0 12px #42baff;
+ border-radius:50%;
+}
+
+@keyframes pulse{
+ 50%{transform:scale(1.06)}
+}
+
+.orb.active{
+ animation:voicePulse .25s infinite alternate;
+ box-shadow:0 0 75px #00aaff;
+}
+
+@keyframes voicePulse{
+ to{transform:scale(1.13)}
+}
+
+#chat{
+ height:260px;
+ overflow:auto;
+ background:#081322;
+ padding:12px;
+ border-radius:12px;
+ text-align:left;
+}
+
+.msg{
+ padding:10px;
+ margin:8px;
+ background:#102b47;
+ border-radius:10px;
+}
+
+.user{text-align:right}
+
+input,select{
+ background:#0b1c30;
+ color:white;
+ border:1px solid #168cff;
+ border-radius:10px;
+ padding:13px;
+ margin:8px 0;
+ width:100%;
+}
+
+.row{
+ display:flex;
+ gap:8px;
+}
+
+.row input{flex:1}
+</style>
+</head>
+
+<body>
+
+<header>NoAh AI</header>
+
+<nav>
+<button onclick="show('home')">HOME</button>
+<button onclick="show('chatbox')">CHAT</button>
+<button onclick="show('settings')">SETTINGS</button>
+</nav>
+
+<section id="home">
+<p>AI ORB ONLINE</p>
+
+<div class="orb" id="orb">
+<div class="face">
+<div class="eyes"></div>
+</div>
+</div>
+
+<p id="status">YOUR AI ASSISTANT</p>
+<button onclick="listen()">START TALKING</button>>
+</section>
+
+<section id="chatbox">
+<h3>Conversation</h3>
+
+<div id="chat">
+<div class="msg">NoAh: Hello! I am ready.</div>
+</div>
+
+<div class="row">
+<input id="question" placeholder="Ask NoAh anything...">
+<button onclick="send()">SEND</button>
+</div>
+</section>
+
+<section id="settings">
+<h3>Settings</h3>
+
+<p>Language</p>
+<select id="language">
+<option value="hi-IN">Hindi</option>
+<option value="en-IN">English</option>
+</select>
+
+<p>Voice replies</p>
+<select id="voice">
+<option value="on">ON</option>
+<option value="off">OFF</option>
+</select>
+
+<p>Memory</p>
+<select id="memory">
+<option value="on">ON</option>
+<option value="off">OFF</option>
+</select>
+</section>
+
+<script>
+
+function show(id){
+ document.querySelectorAll('section').forEach(s=>{
+  s.style.display='none';
+ });
+ document.getElementById(id).style.display='block';
+}
+
+async function send(){
+
+ let q=document.getElementById('question');
+ let message=q.value.trim();
+
+ if(!message)return;
+
+ addMessage(message,'user');
+ q.value='';
+
+ let waiting=addMessage('Thinking...','bot');
+
+ try{
+  let response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message})
+  });
+
+  let data=await response.json();
+  waiting.remove();
+
+  let answer=data.reply || 'No reply received.';
+  addMessage(answer,'bot');
+  speak(answer);
+
+ }catch(error){
+  waiting.remove();
+  addMessage('Connection error.','bot');
+ }
+}
+
+function addMessage(text,type){
+
+ let d=document.createElement('div');
+ d.className='msg '+(type==='user'?'user':'');
+ d.textContent=(type==='user'?'You: ':'NoAh: ')+text;
+
+ document.getElementById('chat').appendChild(d);
+
+ return d;
+}
+
+function speak(text){
+
+ if(document.getElementById('voice').value==='off')return;
+
+ let u=new SpeechSynthesisUtterance(text);
+ u.lang=document.getElementById('language').value;
+
+ u.onstart=()=>{
+  document.getElementById('orb').classList.add('active');
+ };
+
+ u.onend=()=>{
+  document.getElementById('orb').classList.remove('active');
+ };
+
+ speechSynthesis.cancel();
+ speechSynthesis.speak(u);
+}
+
+function listen(){
+
+ const SR=window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if(!SR){
+  document.getElementById('status').textContent=
+  'Voice input not supported';
+  return;
+ }
+
+ let r=new SR();
+ r.lang=document.getElementById('language').value;
+
+ r.onstart=()=>{
+  document.getElementById('orb').classList.add('active');
+  document.getElementById('status').textContent='LISTENING...';
+ };
+
+ r.onresult=e=>{
+  document.getElementById('question').value=
+  e.results[0][0].transcript;
+
+  show('chatbox');
+  send();
+ };
+
+ r.onerror=()=>{
+  document.getElementById('status').textContent='TRY AGAIN';
+ };
+
+ r.onend=()=>{
+  document.getElementById('orb').classList.remove('active');
+  document.getElementById('status').textContent='YOUR AI ASSISTANT';
+ };
+
+ r.start();
+}
+
+</script>
+</body>
+</html>
+
