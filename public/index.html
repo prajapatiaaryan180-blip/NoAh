@@ -134,6 +134,7 @@ input,select{
 <button onclick="show('home')">HOME</button>
 <button onclick="show('chatbox')">CHAT</button>
 <button onclick="show('settings')">SETTINGS</button>
+<button onclick="signInWithGoogle()">GOOGLE SIGN IN</button>
 </nav>
 
 <section id="home">
@@ -184,8 +185,24 @@ input,select{
 </select>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
 
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function signInWithGoogle(){
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin }
+  });
+
+  if(error) alert(error.message);
+}
 function show(id){
  document.querySelectorAll('section').forEach(s=>{
   s.style.display='none';
