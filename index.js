@@ -31,7 +31,8 @@ app.post("/api/chat", async (req, res) => {
 
     const result = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
-      contents: message
+      contents: message,
+      config: { maxOutputTokens: 256 }
     });
 
     res.json({
