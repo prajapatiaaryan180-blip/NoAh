@@ -242,7 +242,7 @@ if(!response.ok) throw new Error(data.error || "Server error");
 
  }catch(error){
   waiting.remove();
-  addMessage('Connection error.','bot');
+  addMessage('Error: '+error.message,'bot');
  }
 }
 
