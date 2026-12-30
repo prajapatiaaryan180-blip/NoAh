@@ -124,6 +124,7 @@ input,select{
 
 .row input{flex:1}
 #chatbox{height:calc(100dvh - 125px);display:flex;flex-direction:column}#chat{flex:1;min-height:0;height:auto;overflow-y:auto}.row{position:sticky;bottom:0;background:#050b14;padding:8px 0;align-items:center}.row input{min-width:0}</style>
+<link rel="manifest" href="/manifest.json">
 </head>
 
 <body>
@@ -315,6 +316,7 @@ function listen(){
 }
 
 </script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js");}</script>
 </body>
 </html>
 
