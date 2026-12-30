@@ -1,0 +1,10 @@
+{
+  "name": "NoAh AI",
+  "short_name": "NoAh",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b14",
+  "theme_color": "#050b14"
+}
