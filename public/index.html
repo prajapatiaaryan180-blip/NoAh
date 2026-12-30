@@ -233,6 +233,7 @@ voiceMode = false;
   });
 
   let data=await response.json();
+if(!response.ok) throw new Error(data.error || "Server error");
   waiting.remove();
 
   let answer=data.reply || 'No reply received.';
